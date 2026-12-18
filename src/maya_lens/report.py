@@ -215,6 +215,8 @@ def render_markdown_report(result: dict[str, Any]) -> str:
     if not findings:
         lines.append("No static findings were detected by v0.2. This does not prove the repo is safe.")
     else:
+        lines.append(f"Showing {min(len(findings), 250)} of {len(findings)} finding records in this report.")
+        lines.append("")
         lines.append("| Severity | Category | Path | Line | Signal | Evidence |")
         lines.append("|---|---|---|---:|---|---|")
         for finding in findings[:250]:
@@ -368,6 +370,7 @@ h1{{margin:0;font-size:30px;letter-spacing:-.04em;}} .sub{{color:var(--muted);ma
 <header>
   <h1>MAYA Sentinel</h1>
   <div class=\"sub\">{_escape(result.get('source_zip', 'repo.zip'))} · status {_escape(result.get('status', 'unknown'))} · fence {_escape(result.get('fence', ''))}</div>
+  <div class=\"sub\">Source SHA256: <code>{_escape(result.get('source_sha256') or 'not available')}</code></div>
   <div class=\"disclaimer\">{_escape(result.get('disclaimer', ''))}</div>
 </header>
 <section class=\"metrics\">{axis_cards}</section>
@@ -382,7 +385,7 @@ h1{{margin:0;font-size:30px;letter-spacing:-.04em;}} .sub{{color:var(--muted);ma
 <section class=\"card\"><h2>Advisory Triage</h2><p>Urgency: <code>{_escape(advisory_triage.get('urgency', 'review'))}</code> · Review route: <code>{_escape(_public_review_label(advisory_triage.get('owner', 'Sentinel review')))}</code></p><blockquote>{_escape(', '.join(advisory_triage.get('primary_focus', [])))}</blockquote><table><thead><tr><th>Category</th><th>Signal</th><th>Count</th><th>Max Severity</th></tr></thead><tbody>{triage_rows}</tbody></table><ul>{triage_actions}</ul></section>
 <section class=\"card\"><h2>Agent/tooling surface</h2><p>Posture: <code>{_escape(agentic_surface.get('posture', 'reference_only'))}</code> · Review route: <code>{_escape(_public_review_label(agentic_surface.get('owner', 'Sentinel review')))}</code></p><blockquote><code>{_escape(json.dumps(agentic_surface.get('component_counts', {}), ensure_ascii=False))}</code></blockquote><table><thead><tr><th>Surface</th><th>Count</th><th>Key</th></tr></thead><tbody>{agentic_rows}</tbody></table><ul>{agentic_checks}</ul></section>
 <section class=\"card\"><h2>Security Routing</h2><p>Decision: <code>{routing_decision}</code> · Human gate: <code>{routing_human_gate}</code></p><blockquote>{routing_lane}</blockquote><ul>{routing_why}</ul></section>
-<section class=\"card\"><h2>Findings</h2><table><thead><tr><th>Severity</th><th>Category</th><th>Path</th><th>Line</th><th>Signal</th><th>Evidence</th></tr></thead><tbody>{finding_rows}</tbody></table></section>
+<section class=\"card\"><h2>Findings</h2><p>Showing {min(len(findings), 250)} of {len(findings)} finding records in this report.</p><table><thead><tr><th>Severity</th><th>Category</th><th>Path</th><th>Line</th><th>Signal</th><th>Evidence</th></tr></thead><tbody>{finding_rows}</tbody></table></section>
 <section class=\"card\"><h2>Inventory</h2><pre><code>{_escape(json.dumps(result.get('inventory', {}), indent=2))}</code></pre></section>
 </main></body></html>"""
 

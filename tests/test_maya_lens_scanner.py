@@ -43,6 +43,12 @@ class MayaLensScannerTests(unittest.TestCase):
             result = scan_zip(zip_path, work_root=Path(work))
         self.assertEqual(result["security_routing"]["decision"], "block_review_before_any_run")
         self.assertTrue(result["security_routing"]["human_gate_required"])
+        repeated = dict(result["findings"][0])
+        result["findings"] = [repeated] * 251
+        self.assertIn("Showing 250 of 251 finding records", render_markdown_report(result))
+        html_report = render_html_report(result)
+        self.assertIn("Showing 250 of 251 finding records", html_report)
+        self.assertIn(result["source_sha256"], html_report)
         self.assertEqual(result["artifact_receipt"]["archive_safety"]["status"], "Blocked")
         self.assertIn("path traversal", result["artifact_receipt"]["archive_safety"]["blocked_reason"].lower())
         self.assertEqual(result["finding_groups"][0]["category"], "archive_safety")
